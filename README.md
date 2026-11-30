@@ -1,2 +1,10 @@
 # github-project-directory-website
-GitHub Project Directory Website with multilingual landing page and repository directory.
+
+A multilingual GitHub project directory built with Next.js, Prisma, next-intl, and Tailwind CSS.
+
+## Development
+
+```bash
+npm install
+npm run dev
+```
