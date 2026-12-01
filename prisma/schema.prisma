@@ -8,22 +8,57 @@ datasource db {
 }
 
 model Repository {
-  id             String   @id @default(cuid())
-  githubId       String   @unique @map("github_id")
-  name           String
-  owner          String
-  description    String?
-  language       String?
-  license        String?
-  category       String?
-  topics         String[]
-  stars          Int      @default(0)
-  forks          Int      @default(0)
-  openIssues     Int      @default(0) @map("open_issues")
-  starsGained30d Int      @default(0) @map("stars_gained_30d")
-  starsGained7d  Int      @default(0) @map("stars_gained_7d")
-  updatedAt      DateTime @updatedAt @map("updated_at")
+  id              String         @id @default(cuid())
+  githubId        String         @unique @map("github_id")
+  name            String
+  owner           String
+  description     String?
+  htmlUrl         String         @map("html_url")
+  language        String?
+  license         String?
+  category        String         @default("other")
+  topics          String[]
+  stars           Int            @default(0)
+  forks           Int            @default(0)
+  openIssues      Int            @default(0) @map("open_issues")
+  starsGained30d  Int            @default(0) @map("stars_gained_30d")
+  starsGained7d   Int            @default(0) @map("stars_gained_7d")
+  pushedAt        DateTime       @map("pushed_at")
+  githubUpdatedAt DateTime       @map("github_updated_at")
+  lastSyncedAt    DateTime       @map("last_synced_at")
+  createdAt       DateTime       @default(now()) @map("created_at")
+  snapshots       RepoSnapshot[]
+
+  @@index([category, stars])
+  @@index([language])
+  @@index([starsGained7d])
+  @@index([pushedAt])
   @@map("repositories")
+}
+
+model RepoSnapshot {
+  id           String     @id @default(cuid())
+  repositoryId String     @map("repository_id")
+  stars        Int
+  forks        Int
+  capturedAt   DateTime   @default(now()) @map("captured_at")
+  repository   Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  @@index([repositoryId, capturedAt])
+  @@map("repo_snapshots")
+}
+
+model SyncState {
+  key              String   @id
+  lastSuccessfulAt DateTime @map("last_successful_at")
+  @@map("sync_state")
+}
+
+model GitHubRequestCache {
+  url     String @id
+  etag    String
+  payload Json
+  @@map("github_request_cache")
 }
 
 model User {
